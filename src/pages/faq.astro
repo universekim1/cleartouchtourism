@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PageHero from "../components/PageHero.astro";
+import FaqList from "../components/FaqList.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { site } from "../data/site";
+import { faqGroups, allFaqs, faqUpdated } from "../data/faq";
+import heroImg from "../assets/images/destinations/old-doha-port.jpg";
+
+const wa = `https://wa.me/${site.whatsapp}`;
+const url = "https://cleartouchtourism.com/faq";
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${url}#faq`,
+  url,
+  name: `${site.fullName}: frequently asked questions`,
+  inLanguage: "en",
+  dateModified: faqUpdated.iso,
+  about: { "@id": "https://cleartouchtourism.com/#business" },
+  isPartOf: { "@id": "https://cleartouchtourism.com/#website" },
+  mainEntity: allFaqs.map((f) => ({
+    "@type": "Question",
+    "@id": `${url}#${f.id}`,
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a, url: `${url}#${f.id}` },
+  })),
+};
+---
+<Base title="FAQ: Doha Tours, Prices, Booking & Photography | Clear Touch"
+      description="Answers about Clear Touch tours in Qatar: prices, hotel pickup, private tours, booking, payment, cancellation, photography, visas and airport transfers.">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+  <Breadcrumbs trail={[{ name: "FAQ", path: "/faq" }]} />
+  <Header active="faq" />
+
+  <PageHero image={heroImg} eyebrow="FAQ"
+    title="Frequently asked questions"
+    alt="Painted houses at Old Doha Port, Qatar"
+    subtitle="Tours, prices, booking and photography with Clear Touch Tourism & Services in Doha." />
+
+  <section class="section section--cream">
+    <div class="container faq-layout">
+      <nav class="faq-nav" aria-label="FAQ topics">
+        {faqGroups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+      </nav>
+      <div>
+        {faqGroups.map((g) => (
+          <section class="faq-group" id={g.id}>
+            <h2>{g.title}</h2>
+            <FaqList items={g.items} anchors />
+          </section>
+        ))}
+        <p class="faq-updated">Last updated: <time datetime={faqUpdated.iso}>{faqUpdated.label}</time></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy">
+    <div class="container">
+      <div class="cta-band">
+        <h2>Still have a question?</h2>
+        <p>Send it on WhatsApp and a real person will answer.</p>
+        <div class="hero__cta">
+          <a class="btn btn--white" href={wa}>Chat on WhatsApp</a>
+          <a class="btn btn--ghost" href="/contact">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+
+  <script>
+    // A link such as /faq#payment opens that answer, not just scrolls to it.
+    const openFromHash = () => {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el instanceof HTMLDetailsElement) { el.open = true; el.scrollIntoView(); }
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+  </script>
+</Base>
+
+<style>
+  .faq-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 60px; align-items: start; }
+  .faq-nav { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 4px; }
+  .faq-nav a { padding: 9px 0; color: var(--ink-soft); font-weight: 600; font-size: .95rem; }
+  .faq-nav a:hover { color: var(--gold-dark); }
+  .faq-group + .faq-group { margin-top: 52px; }
+  .faq-group h2 { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 1.95rem); color: var(--ink); }
+  .faq-updated { margin-top: 40px; font-size: .9rem; color: var(--ink-soft); }
+  @media (max-width: 900px) {
+    .faq-layout { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+    .faq-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    .faq-nav a { padding: 9px 15px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: .88rem; }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+// Native <details> accordion: answers are in the HTML, so they are readable
+// without JavaScript. `heading` wraps each question in a real <h3>.
+import type { Faq } from "../data/faq";
+interface Props { items: Faq[]; anchors?: boolean; }
+const { items, anchors = false } = Astro.props;
+---
+<div class="tour-faq">
+  {items.map((f) => (
+    <details class="tour-faq__item" id={anchors ? f.id : undefined}>
+      <summary><h3 class="faq-q">{f.q}</h3></summary>
+      <p>
+        {f.a}
+        {f.links?.map((l) => <>{" "}<a class="faq-link" href={l.href}>{l.label}</a></>)}
+      </p>
+    </details>
+  ))}
+</div>
+<style>
+  .faq-q { display: inline; font: inherit; color: inherit; margin: 0; }
+  .faq-link { color: var(--gold-dark); text-decoration: underline; white-space: nowrap; margin-left: 4px; }
+</style>

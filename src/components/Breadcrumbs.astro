@@ -1,0 +1,14 @@
+---
+// BreadcrumbList structured data. Home is added automatically.
+interface Props { trail: { name: string; path: string }[]; }
+const origin = "https://cleartouchtourism.com";
+const items = [{ name: "Home", path: "/" }, ...Astro.props.trail];
+const data = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((c, i) => ({
+    "@type": "ListItem", position: i + 1, name: c.name, item: origin + c.path,
+  })),
+};
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />

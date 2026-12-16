@@ -7,6 +7,7 @@ import Footer from "../components/Footer.astro";
 import Icon from "../components/Icon.astro";
 import PageHero from "../components/PageHero.astro";
 import Reviews from "../components/Reviews.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import { site, tours, destinations } from "../data/site";
 import heroImg from "../assets/images/destinations/desert-safari.jpg";
 
@@ -14,9 +15,23 @@ const destImages = import.meta.glob<{ default: ImageMetadata }>(
   "../assets/images/destinations/*.jpg", { eager: true });
 const destImg = (slug: string) => destImages[`../assets/images/destinations/${slug}.jpg`]?.default;
 const wa = `https://wa.me/${site.whatsapp}`;
+
+// Comparison table rows, read from the same rates as each tour page.
+const childRate = (t: (typeof tours)[number]) => t.rates.find((r) => r.label.startsWith("Children"));
+const privateRate = (t: (typeof tours)[number]) => t.rates.find((r) => r.label.startsWith("Private"));
+const tourList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Clear Touch tours in Qatar",
+  itemListElement: tours.map((t, i) => ({
+    "@type": "ListItem", position: i + 1, name: t.name, url: `https://cleartouchtourism.com/tours/${t.slug}`,
+  })),
+};
 ---
 <Base title="Doha Tours & Desert Safaris in Qatar | Clear Touch"
       description="Hand-crafted Qatar tours — desert safaris, Doha city tours, dhow cruises, island escapes, visa help and airport transfers.">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(tourList)} />
+  <Breadcrumbs trail={[{ name: "Tours", path: "/tours" }]} />
   <Header active="tours" />
 
   <PageHero image={heroImg} eyebrow="Explore Qatar your way"
@@ -51,6 +66,33 @@ const wa = `https://wa.me/${site.whatsapp}`;
             </a>
           );
         })}
+      </div>
+
+      <div class="compare" id="compare">
+        <h2 class="h-display">Compare our Qatar tours</h2>
+        <div class="compare__scroll" tabindex="0" role="region" aria-label="Tour comparison table">
+          <table>
+            <thead>
+              <tr><th scope="col">Tour</th><th scope="col">Duration</th><th scope="col">Adult, from</th><th scope="col">Child</th><th scope="col">Private option</th></tr>
+            </thead>
+            <tbody>
+              {tours.map((t) => {
+                const c = childRate(t);
+                const p = privateRate(t);
+                return (
+                  <tr>
+                    <th scope="row"><a href={`/tours/${t.slug}`}>{t.name}</a></th>
+                    <td>{t.duration}</td>
+                    <td>QAR {t.from}</td>
+                    <td>{c ? <>{c.price}<small>{c.label.replace("Children", "Ages")}</small></> : "Ask us"}</td>
+                    <td>{p ? <>{p.price}<small>{p.unit}</small></> : "Ask us"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="compare__note">Questions about pickup, payment or cancellation? <a href="/faq">Read the FAQ</a>.</p>
       </div>
     </div>
   </section>
@@ -93,3 +135,16 @@ const wa = `https://wa.me/${site.whatsapp}`;
 
   <Footer />
 </Base>
+
+<style>
+  .compare { margin-top: clamp(56px, 7vw, 84px); }
+  .compare .h-display { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 22px; }
+  .compare__scroll { overflow-x: auto; }
+  .compare table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  .compare th, .compare td { padding: 15px 18px 15px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); font-size: .97rem; }
+  .compare thead th { color: var(--ink); font-size: .88rem; font-weight: 600; }
+  .compare tbody th { font-weight: 600; }
+  .compare a { color: var(--gold-dark); text-decoration: underline; }
+  .compare small { display: block; font-size: .82rem; margin-top: 2px; }
+  .compare__note { margin-top: 20px; color: var(--ink-soft); }
+</style>
